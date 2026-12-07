@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>집합·명제·함수 유형 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: 차분한 시험지, 채점은 빨간 펜
+   IDEA: 학교 연습문제 시험지 — 두 단 편집, 번호 옆에 빨간 동그라미/빗금
+   PICTURE: 문제지 자체가 그림. 맞으면 번호에 빨간 ○, 틀리면 빗금
+   COLOUR and TYPE: 종이 흰색 + 먹색, 단원 파랑 #1f4fa8, 채점 빨강 #d42a3a / 나눔명조 제목 + Noto Sans KR
+   LAYOUT: 상단 단원 탭+진도, 아래 두 단 문제지(좁으면 한 단) */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#15171b);--paper:light-dark(#fff,#1f2227);--ink:light-dark(#16181c,#e9eaec);--mute:light-dark(#5d636d,#9aa1ab);--line:light-dark(#d9dde3,#353a42);--blue:light-dark(#1f4fa8,#7fa6ee);--blue2:light-dark(#e8eefa,#24304a);--red:light-dark(#d42a3a,#ff6b78);--ok:light-dark(#1d7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.katex{font-size:1.06em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--paper);border-bottom:2px solid var(--ink);padding:22px max(4vw,16px) 0}
+.top .wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+h1{font:800 clamp(26px,4vw,40px)/1.1 "Nanum Myeongjo",serif;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.score{display:flex;gap:18px;align-items:baseline;white-space:nowrap}
+.score b{font:800 clamp(30px,4vw,44px)/1 "Nanum Myeongjo",serif;color:var(--red)}
+.score span{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+.tab{flex:none;border:0;background:none;padding:12px 18px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700;color:var(--mute);border:1px solid transparent;border-bottom:0}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+.tab small{font-weight:500;opacity:.8;margin-left:6px}
+.bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+.tools{max-width:1240px;margin:18px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 16px;min-height:40px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue2);color:var(--blue);font-weight:700}
+.tools .sp{flex:1}
+</style>
+<header class="top"><div class="wrap">
+  <div class="head">
+    <div><h1>집합 · 명제 · 함수 유형 연습</h1>
+    <p class="sub">원본 연습문제와 번호·유형·난이도를 맞추고 숫자와 보기만 바꾼 새 문제입니다.</p></div>
+    <div class="score"><b id="sc">0</b><span id="scl">/ 0 맞음</span></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+<div class="bar"><i id="pb"></i></div>
+<div class="tools">
+  <button class="chip" id="fAll" aria-pressed="true">전체 문제</button>
+  <button class="chip" id="fWrong" aria-pressed="false">틀린 문제만</button>
+  <button class="chip" id="fTodo" aria-pressed="false">안 푼 문제만</button>
+  <span class="sp"></span>
+  <button class="chip" id="reset">이 단원 다시 풀기</button>
+</div>
+
+<style>
+main{max-width:1240px;margin:18px auto 60px;padding:0 max(4vw,16px)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,40px);columns:2 460px;column-gap:56px;column-rule:1px solid var(--line)}
+.q{break-inside:avoid;padding:0 0 30px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 8px}
+.no{position:relative;font:800 19px/1.5 "Nanum Myeongjo",serif;text-align:center;height:34px;width:38px}
+.no::after{content:"";position:absolute;inset:-4px -2px;border-radius:50%;border:3px solid transparent;transform:rotate(-8deg) scale(.6);opacity:0;transition:.25s}
+.q.ok .no::after{border-color:var(--red);opacity:1;transform:rotate(-8deg) scale(1)}
+.q.bad .no::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:3px;background:var(--red);transform:rotate(-55deg)}
+.body p{margin:0 0 8px}
+.box{border:1px solid var(--ink);padding:8px 12px;margin:6px 0 10px;font-size:15px}
+.box .t{font-weight:700;font-size:14px}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.ch.wide{grid-template-columns:minmax(0,1fr)}
+.ch button{text-align:left;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 10px;min-height:44px;display:flex;gap:8px;align-items:baseline}
+.ch button:hover{border-color:var(--blue)}
+.ch button.sel{border-color:var(--blue);background:var(--blue2)}
+.ch button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.ch button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.ch .k{flex:none;font-weight:700;color:var(--mute)}
+.parts{display:grid;gap:8px;margin:8px 0}
+.pt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pt .lb{flex:none;font-weight:500}
+.pt input{flex:1 1 140px}
+input.in{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:44px;font-size:16px;width:100%}
+.pt.r input{border-color:var(--ok)}.pt.w input{border-color:var(--red)}
+.opt{display:flex;gap:6px}.opt button{border:1px solid var(--line);background:none;border-radius:8px;min-width:52px;min-height:40px;padding:4px 12px}
+.opt button.sel{border-color:var(--blue);background:var(--blue2);font-weight:700}
+.pt.r .opt button.sel{border-color:var(--ok)}.pt.w .opt button.sel{border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.go{border:0;background:var(--ink);color:var(--paper);border-radius:8px;padding:8px 18px;min-height:44px;font-weight:700}
+.ghost{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 14px;min-height:44px;font-size:14px}
+.hint{font-size:13px;color:var(--mute)}
+.sol{margin-top:10px;border-left:3px solid var(--red);padding:8px 12px;background:color-mix(in srgb,var(--red) 5%,transparent);font-size:15px}
+.sol .ans{font-weight:700;color:var(--red);margin-bottom:4px}
+.sol p{margin:0 0 4px}
+.verdict{font-weight:700;font-size:14px}.verdict.r{color:var(--ok)}.verdict.w{color:var(--red)}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.card{width:62px;height:76px;border:2px solid var(--blue);border-radius:8px;display:grid;place-items:center;font-weight:700;background:var(--blue2);font-size:15px}
+figure{margin:8px 0;max-width:300px}figure svg{width:100%;height:auto;display:block}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.hide{display:none}
+@media(max-width:600px){.q{grid-template-columns:34px minmax(0,1fr)}.no{width:30px;font-size:17px}}
+</style>
+<main><div class="sheet" id="sheet"><p class="empty">문제를 불러오는 중…</p></div>
+<p class="hint" style="margin-top:14px">답 입력 요령: 집합은 원소를 쉼표로 구분(예: 1, 3, 5 / 공집합은 ∅ 또는 공집합), 분수는 1/3, 음수는 -2. 서술형은 모범답안과 비교해 스스로 채점합니다. 채점 기록은 이 브라우저에만 저장됩니다.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const R=String.raw;
+const venn=`<figure><svg viewBox="0 0 260 150" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="248" height="138" rx="14"/><text x="18" y="28" fill="currentColor" stroke="none" font-style="italic" font-size="16">U</text><circle cx="100" cy="80" r="52"/><circle cx="165" cy="80" r="50"/><circle cx="78" cy="88" r="20"/><text x="50" y="40" fill="currentColor" stroke="none" font-style="italic" font-size="16">P</text><text x="206" y="42" fill="currentColor" stroke="none" font-style="italic" font-size="16">Q</text><text x="72" y="93" fill="currentColor" stroke="none" font-style="italic" font-size="15">R</text></svg></figure>`;
+const arrows=(()=>{const m=[[1,3],[2,4],[3,1],[4,2]];let s=`<figure><svg viewBox="0 0 240 170" fill="none" stroke="currentColor" stroke-width="1.6"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><ellipse cx="60" cy="95" rx="38" ry="66"/><ellipse cx="180" cy="95" rx="38" ry="66"/><text x="52" y="22" fill="currentColor" stroke="none" font-style="italic">X</text><text x="172" y="22" fill="currentColor" stroke="none" font-style="italic">X</text><text x="116" y="16" fill="currentColor" stroke="none" font-style="italic">f</text>`;for(let i=1;i<=4;i++){const y=45+i*24;s+=`<circle cx="70" cy="${y}" r="3" fill="currentColor"/><text x="44" y="${y+5}" fill="currentColor" stroke="none">${i}</text><circle cx="170" cy="${y}" r="3" fill="currentColor"/><text x="186" y="${y+5}" fill="currentColor" stroke="none">${i}</text>`}for(const[a,b]of m)s+=`<line x1="74" y1="${45+a*24}" x2="166" y2="${45+b*24}" marker-end="url(#ah)"/>`;return s+`</svg></figure>`})();
+const cards=`<div class="cards"><div class="card">4</div><div class="card">7</div><div class="card">고양이</div><div class="card">나무</div><div class="card">독수리</div></div>`;
+const box=(t,b)=>`<div class="box">${t?`<div class="t">${t}</div>`:''}${b}</div>`;
+const IN=['∈','∉'],TF=['참','거짓'],NS=['충분조건','필요조건','필요충분조건'];
+
+const U={
+set:{name:'집합',qs:[
+{q:R`두 집합 $A=\{2,4,6,8,10,12\}$, $B=\{1,3,5,7\}$에 대하여 다음을 구하여라.`,parts:[{l:'(1) $n(A)$',a:'6'},{l:'(2) $n(B)$',a:'4'},{l:'(3) $n(A)+n(B)$',a:'10'},{l:'(4) $n(A)-n(B)$',a:'2'}],s:R`$A$의 원소는 6개, $B$의 원소는 4개이므로 $6+4=10$, $6-4=2$`},
+{q:R`세 집합 $A=\{x\mid x$는 12 미만의 3의 배수$\}$, $B=\{x\mid x=a-2,\ a\in A\}$, $C=\{x+y\mid x\in A,\ y\in B\}$에 대하여 집합 $C$의 모든 원소의 합을 구하여라.`,a:'50',s:R`$A=\{3,6,9\}$, $B=\{1,4,7\}$<br>$x+y$를 모두 구하면 $4,7,10,7,10,13,10,13,16$<br>$\therefore C=\{4,7,10,13,16\}$, 합은 $50$`},
+{q:R`집합 $A=\{1,3,9\}$, $B=\{x\mid x=a\div b,\ a\in A,\ b\in A\}$일 때, 집합 $B$를 원소나열법으로 나타내어라.`,set:['1/9','1/3','1','3','9'],ans:R`$B=\left\{\frac19,\frac13,1,3,9\right\}$`,s:R`$a\div b$의 값: $1\div1=1,\ 1\div3=\frac13,\ 1\div9=\frac19,\ 3\div1=3,\ 3\div3=1,\ 3\div9=\frac13,\ 9\div1=9,\ 9\div3=3,\ 9\div9=1$`},
+{q:R`다음 세 집합 $A, B, C$에 대하여 $n(A)+n(B)+n(C)$를 구하여라.`+box('',R`$A=\{x\mid x$는 두 자리의 11의 배수$\}$<br>$B=\{x\mid x$는 12의 약수$\}$<br>$C=\{x\mid x$는 $n(A)$의 약수$\}$`),a:'18',s:R`$A=\{11,22,\dots,99\}$이므로 $n(A)=9$<br>$B=\{1,2,3,4,6,12\}$이므로 $n(B)=6$<br>$C=\{1,3,9\}$이므로 $n(C)=3$ $\therefore 9+6+3=18$`},
+{q:R`집합 $A=\{x\mid x=\dfrac{9}{a+2},\ a$와 $x$는 자연수$\}$일 때, 집합 $A$의 모든 원소의 합은?`,ch:['3','4','5','6','7'],a:1,s:R`$a+2$는 9의 약수이고 $a+2\ge3$이므로 $a+2=3$ 또는 $9$<br>$a=1$일 때 $x=3$, $a=7$일 때 $x=1$ $\therefore A=\{1,3\}$, 합은 $4$`},
+{q:R`$n(A)=0$일 때, 다음 중 집합 $A$가 될 수 있는 것은?`,ch:[R`$A=\{0\}$`,R`$A=\{\varnothing\}$`,R`$A=\{x\mid x$는 5보다 크고 6보다 작은 자연수$\}$`,R`$A=\{x\mid x$는 1의 약수$\}$`,R`$A=\{x\mid x$는 0 이상 1 이하의 정수$\}$`],wide:1,a:2,s:R`① $n(A)=1$ ② $n(A)=1$ ③ 5와 6 사이의 자연수는 없으므로 $A=\varnothing$ ④ $A=\{1\}$ ⑤ $A=\{0,1\}$`},
+{q:R`집합 $A=\{1,3,6,12\}$에 대하여 다음 □ 안에 기호 $\in$, $\notin$ 중 알맞은 것을 써넣어라.`,parts:[{l:'(1) $3$ □ $A$',o:IN,a:'∈'},{l:'(2) $4$ □ $A$',o:IN,a:'∉'},{l:'(3) $12$ □ $A$',o:IN,a:'∈'},{l:'(4) $9$ □ $A$',o:IN,a:'∉'}],s:'집합 $A$에 들어 있는 원소는 1, 3, 6, 12뿐이다.'},
+{q:R`집합 $A=\{x\mid x$는 4 이하의 자연수$\}$에 대하여 다음 집합을 원소나열법으로 나타내어라.`,parts:[{l:R`(1) $B=\{x\mid x=2a+1,\ a\in A\}$`,set:['3','5','7','9']},{l:R`(2) $C=\{x\mid x=a-3,\ a\in A\}$`,set:['-2','-1','0','1']}],s:R`$A=\{1,2,3,4\}$<br>(1) $2a+1$: $3,5,7,9$ (2) $a-3$: $-2,-1,0,1$`},
+{q:R`두 집합 $A=\{2,\ a-2b,\ 10\}$, $B=\{2,\ 3,\ 4b-2\}$에 대하여 $A=B$일 때, 정수 $a, b$에 대하여 $a+b$의 값을 구하시오.`,a:'12',s:R`$A=B$이려면 $a-2b=3$, $4b-2=10$이어야 한다. ($4b-2=3$이면 $b$가 정수가 아님)<br>$b=3$, $a=3+6=9$ $\therefore a+b=12$`},
+{q:R`다음 집합 중 나머지 넷과 <u>다른</u> 하나는?`,ch:[R`$\{1,2,3,\dots,8\}$`,R`$\{x\mid x$는 8 이하의 자연수$\}$`,R`$\{x\mid x\lt 8,\ x$는 자연수$\}$`,R`$\{x\mid 0\lt x\le 8,\ x$는 정수$\}$`,R`$\{x\mid x=k+1,\ k=0,1,2,\dots,7\}$`],wide:1,a:2,s:R`③은 $\{1,2,\dots,7\}$이고 나머지는 모두 $\{1,2,\dots,8\}$이다.`},
+{q:R`다음 중 공집합이 <u>아닌</u> 것은?`,ch:[R`$A=\{x\mid x$는 $2\div x=4$인 자연수$\}$`,R`$B=\{x\mid x$는 $3x=9$를 만족하는 짝수$\}$`,R`$C=\{x\mid x$는 $5\lt x\lt 6$인 자연수$\}$`,R`$D=\{x\mid x$는 9의 약수인 동시에 10의 약수$\}$`,R`$E=\{x\mid x$는 1보다 작은 자연수$\}$`],wide:1,a:3,s:R`① $x=\frac12$ (자연수 아님) ② $x=3$ (짝수 아님) ③ 없음 ④ 9와 10의 공약수는 1 $\Rightarrow D=\{1\}$ ⑤ 없음`},
+{q:R`다음 집합을 조건제시법으로 나타낸 것으로 옳지 <u>않은</u> 것은?`,ch:[R`$\{1,3,5,7\}=\{x\mid x$는 8 미만의 홀수$\}$`,R`$\{1,2,3,6\}=\{x\mid x$는 6의 약수$\}$`,R`$\{10,15,20,\dots\}=\{x\mid x$는 5보다 큰 5의 배수$\}$`,R`$\{4,8,12,\dots,96\}=\{x\mid x$는 4의 배수$\}$`,R`$\{2,4,6,8,10\}=\{x\mid x$는 10 이하의 짝수$\}$`],wide:1,a:3,s:R`④ 원소가 96에서 끝나므로 $\{x\mid x$는 100 이하의 4의 배수$\}$로 나타내야 한다.`},
+{q:R`두 집합 $A=\{x\mid x$는 3의 배수$\}$, $B=\{x\mid x$는 9의 배수$\}$에 대하여 다음 중 옳은 것은?`,ch:[R`$15\subset A$`,R`$B\subset A$`,R`$\{3,6\}\in A$`,R`$A\subset B$`,R`$\varnothing\not\subset A$`],a:1,s:R`9의 배수는 모두 3의 배수이므로 $B\subset A$<br>① $15\in A$ ③ $\{3,6\}\subset A$ ④ $6\in A$, $6\notin B$ ⑤ $\varnothing\subset A$`},
+{q:R`집합 $A=\{\varnothing,1,2,3,\{4\}\}$에 대하여 다음 중 옳은 것은?`,ch:[R`$4\in A$`,R`$\{4\}\subset A$`,R`$\varnothing\in A$`,R`$\{1,2,4\}\subset A$`,R`$A\subset\{\varnothing\}$`],a:2,s:R`$A$의 원소는 $\varnothing,1,2,3,\{4\}$<br>① ② ④ 4는 $A$의 원소가 아니다. ⑤ $1\notin\{\varnothing\}$`},
+{q:R`두 집합 $A=\{a,b\}$, $B=\{a,b,c,d,e\}$에 대하여 $A\subset X\subset B$이고 $X$는 $B$의 진부분집합일 때, 집합 $X$의 개수는?`,ch:['5','6','7','8','9'],a:2,s:R`$X$는 $a, b$를 반드시 포함하는 $B$의 부분집합: $2^{5-2}=8$개<br>이 중 $X=B$를 빼면 $8-1=7$`},
+{q:R`다음 중 집합 $A=\{x\mid x$는 9의 약수$\}$의 진부분집합인 것은?`,ch:[R`$\{\varnothing\}$`,R`$\{3,9\}$`,R`$\{1,2\}$`,R`$\{1,3,9\}$`,R`$\{3,6\}$`],a:1,s:R`$A=\{1,3,9\}$ ④는 $A$ 자신이므로 진부분집합이 아니다.`},
+{q:R`집합 $A$의 진부분집합을 모두 구하면 $\varnothing$, $\{1\}$, $\{3\}$일 때, 집합 $A$는?`,ch:[R`$\varnothing$`,R`$\{1\}$`,R`$\{3\}$`,R`$\{1,3\}$`,R`$\{0,1,3\}$`],a:3,s:R`진부분집합은 자기 자신을 뺀 모든 부분집합이므로 $A=\{1,3\}$`},
+{q:R`다음 중 집합 $A=\{2,4,7,9\}$의 부분집합이 <u>아닌</u> 것은?`,ch:[R`$\varnothing$`,R`$\{4\}$`,R`$\{2,9\}$`,R`$\{4,7,9\}$`,R`$\{2,5,7\}$`],a:4,s:R`⑤ 5는 $A$의 원소가 아니므로 $\{2,5,7\}\not\subset A$`},
+{q:R`다음 중 집합 $A=\{x\mid x$는 40보다 작은 12의 배수$\}$의 진부분집합이 <u>아닌</u> 것은?`,ch:[R`$\varnothing$`,R`$\{12\}$`,R`$\{12,24,36\}$`,R`$\{12,36\}$`,R`$\{12,24\}$`],a:2,s:R`$A=\{12,24,36\}$이므로 ③은 $A$ 자신 → 진부분집합이 아니다.`},
+{q:R`두 집합 $A=\{x\mid x$는 18의 약수$\}$, $B=\{x\mid x$는 $a$의 약수$\}$에 대하여 집합 $B$가 집합 $A$의 진부분집합일 때, 모든 자연수 $a$의 값을 구하여라.`,set:['1','2','3','6','9'],ans:'$1, 2, 3, 6, 9$',s:R`$A=\{1,2,3,6,9,18\}$. $B\subset A$이려면 $a$는 18의 약수, $B\ne A$이려면 $a\ne18$`},
+{q:R`집합 $A=\{\varnothing,\{\varnothing\},1,\{2\}\}$에 대하여 다음 중 옳지 <u>않은</u> 것은?`,ch:[R`$\varnothing\subset A$`,R`$\varnothing\in A$`,R`$\{\varnothing,\{\varnothing\}\}\in A$`,R`$\{\{\varnothing\},\{2\}\}\subset A$`,R`$\{\varnothing\}\in A$`],a:2,s:R`③ $\varnothing\in A$, $\{\varnothing\}\in A$이므로 $\{\varnothing,\{\varnothing\}\}\subset A$`},
+{q:R`집합 $A=\{\varnothing,3,4\}$에 대하여 다음 중 옳지 <u>않은</u> 것은?`,ch:[R`$\{\varnothing\}\subset A$`,R`$\varnothing\in A$`,R`$\{3,4\}\subset A$`,R`$\{4\}\in A$`,R`$\{\varnothing,3,4\}\subset A$`],a:3,s:R`④ $4\in A$이므로 $\{4\}\subset A$이다. $\{4\}$는 $A$의 원소가 아니다.`},
+{q:R`집합 $A=\{-1,0,2,3\}$의 서로 다른 16개의 부분집합을 $A_1, A_2, \dots, A_{16}$이라 하자. 집합 $A_k$의 모든 원소의 합을 $a_k$라 할 때, $a_1+a_2+\cdots+a_{16}$의 값은? (단, $A_k=\varnothing$이면 $a_k=0$)`,ch:['8','16','24','32','40'],a:3,s:R`각 원소를 포함하는 부분집합은 $2^3=8$개씩이므로<br>$8\times(-1+0+2+3)=8\times4=32$`},
+{q:R`집합 $A=\{1,\varnothing,\{1\},\{\varnothing\}\}$에 대하여 다음 중 옳지 <u>않은</u> 것은?`,ch:[R`$\varnothing\in A$`,R`$\{1,\varnothing\}\not\subset A$`,R`$\{1\}\subset A$`,R`$\{\varnothing\}\in A$`,R`$\varnothing\subset A$`],a:1,s:R`② $1\in A$, $\varnothing\in A$이므로 $\{1,\varnothing\}\subset A$`},
+{q:R`전체집합 $U=\{1,2,3,4,5,6\}$의 두 부분집합 $A=\{1,2,3,4\}$, $B=\{2,4,5\}$에 대하여 다음 중 옳지 <u>않은</u> 것은?`,ch:[R`$A\cap B=\{2,4\}$`,R`$(A\cup B)^C=\{6\}$`,R`$(A-B)\cup(B-A)=\{1,3,6\}$`,R`$A-B^C=\{2,4\}$`,R`$B^C=\{1,3,6\}$`],wide:1,a:2,s:R`$A-B=\{1,3\}$, $B-A=\{5\}$이므로 $(A-B)\cup(B-A)=\{1,3,5\}$<br>④ $A-B^C=A\cap B=\{2,4\}$`},
+{q:R`40명의 학생에게 배점이 5점인 세 개의 문제 A, B, C를 풀게 하였더니 A를 맞힌 학생이 22명, A를 맞히고 B를 틀린 학생이 10명, A, B를 모두 틀린 학생이 8명, C를 틀린 학생이 14명이었다. 이 시험에 대한 40명의 평균 점수를 구하여라.`,a:'8.75',unit:'점',s:R`B를 맞힌 학생 = (A○, B○) + (A×, B○) $=(22-10)+(18-8)=12+10=22$<br>C를 맞힌 학생 $=40-14=26$<br>평균 $=\dfrac{5(22+22+26)}{40}=\dfrac{350}{40}=8.75$(점)`},
+{q:R`어느 고등학교 1학년 2반 학생 40명에게 사물놀이반과 클래식 기타반을 신청하도록 하였다. 사물놀이반을 신청한 학생은 22명, 두 반을 모두 신청한 학생은 7명, 어느 것도 신청하지 않은 학생은 5명일 때, 클래식 기타반을 신청한 학생 수는?`,ch:['14명','16명','18명','20명','22명'],a:3,s:R`$n(A\cup B)=40-5=35$<br>$n(B)=n(A\cup B)-n(A)+n(A\cap B)=35-22+7=20$`},
+{q:R`두 집합 $A=\{a,b,c,d,e,f\}$, $B=\{a,b,c\}$에 대하여 $B\cap C=\{a\}$일 때, $C\subset A$인 집합 $C$의 개수를 구하여라.`,a:'8',s:R`$C$는 $a$를 원소로 갖고 $b, c$는 갖지 않는다. $d, e, f$는 자유롭게 → $2^3=8$`},
+{q:R`두 집합 $A=\{x\mid x$는 5 이하의 홀수$\}$, $B=\{y\mid y$는 4의 약수$\}$에 대하여 $A\oplus B=\{x+y\mid x\in A,\ y\in B\}$로 정의하자. 집합 $A\oplus B$의 부분집합 중에서 $(A-B)\cup(B-A)$를 부분집합으로 가지는 집합의 개수를 구하여라.`,a:'8',s:R`$A=\{1,3,5\}$, $B=\{1,2,4\}$<br>$A\oplus B=\{2,3,4,5,6,7,9\}$ (원소 7개)<br>$(A-B)\cup(B-A)=\{3,5\}\cup\{2,4\}=\{2,3,4,5\}$<br>이 4개를 반드시 포함 → $2^{7-4}=8$`},
+{q:R`정원이 45명인 어느 학급에서 수학, 사회, 과학 과목에 대한 방과 후 수업을 희망하는 학생 수를 조사하였더니 두 과목 이상을 희망한 학생은 14명, 방과 후 수업을 희망하지 않는 학생은 6명이었다. 이 학급의 학생 중 한 과목만을 희망한 학생 수는?`,ch:['21명','23명','25명','27명','29명'],a:2,s:R`한 과목 이상 희망: $45-6=39$명<br>한 과목만: $39-14=25$명`},
+{q:R`전체집합 $U$에 대하여 $A\subset U$일 때, 다음 중 옳은 것은?`,ch:[R`$A-\varnothing=\varnothing$`,R`$A\cap\varnothing=A$`,R`$A\cup A^C=\varnothing$`,R`$(A^C)^C=A^C$`,R`$A\cup U=U$`],a:4,s:R`① $A-\varnothing=A$ ② $A\cap\varnothing=\varnothing$ ③ $A\cup A^C=U$ ④ $(A^C)^C=A$`},
+{q:R`두 집합 $A, B$에 대하여 연산 ◈를 $A$◈$B=(A\cup B)-(A\cap B)$로 정의할 때, 세 집합 $A=\{x\mid x$는 9 이하의 홀수$\}$, $B=\{1,2,5,8\}$, $C=\{x\mid x$는 6의 약수$\}$에 대하여 $(A$◈$B)$◈$C$의 모든 원소의 합을 구하여라.`,a:'31',s:R`$A=\{1,3,5,7,9\}$, $C=\{1,2,3,6\}$<br>$A$◈$B=\{1,2,3,5,7,8,9\}-\{1,5\}=\{2,3,7,8,9\}$<br>$(A$◈$B)$◈$C=\{1,2,3,6,7,8,9\}-\{2,3\}=\{1,6,7,8,9\}$<br>합: $31$`},
+{q:R`전체집합 $U=\{1,2,3,4,5,6,7\}$의 부분집합 $A$에 대하여 $\{1,2,3\}\cap A=\varnothing$을 만족시키는 모든 집합 $A$의 개수를 구하시오.`,a:'16',s:R`$A$는 1, 2, 3을 원소로 갖지 않는 $U$의 부분집합 → $2^{7-3}=16$`},
+{q:R`전체집합 $U=\{1,2,3,4,5,6\}$의 두 부분집합 $A=\{2,4,6\}$, $B=\{1,2,3\}$에 대하여 다음 집합을 구하시오.`,parts:[{l:'(1) $U-A$',set:['1','3','5']},{l:'(2) $B-A$',set:['1','3']},{l:'(3) $(B^C)^C$',set:['1','2','3']},{l:R`(4) $A\cap B^C$`,set:['4','6']}],s:R`(3) $(B^C)^C=B$ (4) $B^C=\{4,5,6\}$이므로 $A\cap B^C=\{4,6\}$`},
+{q:R`어느 학교 60명의 학생들을 대상으로 두 동아리 A, B의 가입 여부를 조사한 결과 다음과 같은 사실을 알게 되었다.`+box('',R`(가) 학생들은 두 동아리 A, B 중 적어도 한 곳에 가입하였다.<br>(나) 두 동아리 A, B에 가입한 학생의 수는 각각 38명, 30명이었다.`)+'동아리 A에만 가입한 학생의 수를 구하시오.',a:'30',unit:'명',s:R`$n(A\cup B)=60$, $n(A\cap B)=38+30-60=8$<br>A에만 가입: $38-8=30$`},
+{q:R`집합 $A_n=\{x\mid 2n+1\le x\le 5n+10\}$에 대하여 $A_1\cap A_2\cap\cdots\cap A_n\ne\varnothing$이 성립하는 자연수 $n$의 최댓값은?`,ch:['4','5','6','7','8'],a:3,s:R`$A_1=\{x\mid3\le x\le15\}$, $A_2=\{x\mid5\le x\le20\}$, … 오른쪽 끝은 $A_1$이 가장 작고 왼쪽 끝 $2n+1$은 점점 커진다.<br>$2n+1\le15$ → $n\le7$ ($A_8$은 $17\le x$로 $A_1$과 서로소)`}
+]},
+prop:{name:'명제',qs:[
+{q:R`명제 '$0\lt x\lt 3$이면 $a-4\lt x\lt a+2$이다.'가 참이 되도록 하는 정수 $a$의 개수를 구하시오.`,a:'4',s:R`$\{x\mid0\lt x\lt 3\}\subset\{x\mid a-4\lt x\lt a+2\}$이어야 하므로<br>$a-4\le0$, $a+2\ge3$ → $1\le a\le4$ → 1, 2, 3, 4의 4개`},
+{q:R`&lt;보기&gt;에서 참인 명제인 것만을 있는 대로 고르시오.`+box('&lt;보기&gt;',R`ㄱ. $x$가 6의 양의 배수이면 $x$는 3의 양의 배수이다.<br>ㄴ. $x$가 4의 약수이면 $x$는 짝수이다.<br>ㄷ. $x$, $y$가 정수이면 $x+y$는 정수이다.<br>ㄹ. $x^2=9$이면 $x=3$이다.`),multi:['ㄱ','ㄴ','ㄷ','ㄹ'],a:[0,2],s:R`ㄴ. [반례] $x=1$ ㄹ. [반례] $x=-3$`},
+{q:R`다음 &lt;보기&gt; 중 명제인 것의 개수는?`+box('&lt;보기&gt;',R`ㄱ. $3+4=8$　　ㄴ. $|-5|>4$<br>ㄷ. $3x+1=7$　　ㄹ. $2(x+1)=2x+2$`),ch:['없다.','1개','2개','3개','4개'],a:3,s:R`ㄱ 거짓인 명제, ㄴ 참인 명제, ㄷ $x$의 값에 따라 달라지므로 명제가 아님, ㄹ 항등식이므로 참인 명제 → 3개`},
+{q:R`전체집합 $U=\{-1,0,1,2,3\}$에 대하여 다음 조건의 진리집합을 구하시오.`,parts:[{l:'(1) $p: x^2-x-2=0$',set:['-1','2']},{l:'(2) $q: |x+1|=6$',set:[]}],s:R`(1) $(x-2)(x+1)=0$ → $x=-1, 2$ (2) $x=5$ 또는 $x=-7$ → $U$에 없음 → $\varnothing$`},
+{q:R`실수 전체의 집합에서 두 조건 $p, q$가 $p: x\le-3$ 또는 $x>5$, $q: 0\lt x\le8$일 때, 조건 '$\sim p$ 또는 $q$'의 진리집합을 구하시오.`,text:1,ans:R`$\{x\mid -3\lt x\le 8\}$`,s:R`$P^C=\{x\mid -3\lt x\le5\}$, $Q=\{x\mid0\lt x\le8\}$<br>$P^C\cup Q=\{x\mid -3\lt x\le8\}$`},
+{q:R`두 조건 $p: -3\le x\le a$, $q: -5\le x\le 4$에 대하여 명제 $p\to q$가 참일 때, 양수 $a$의 최댓값을 구하시오.`,a:'4',s:R`$P\subset Q$이어야 하므로 $0\lt a\le4$ → 최댓값 4`},
+{q:R`명제 '$k-3\le x\le k+1$인 어떤 실수 $x$에 대하여 $0\le x\le 3$이다.'가 참이 되도록 하는 정수 $k$의 개수를 구하시오.`,a:'8',s:R`두 구간이 겹쳐야 한다: $k-3\le3$ 이고 $k+1\ge0$<br>→ $-1\le k\le6$ → 8개`},
+{q:R`다음 중 명제인 것을 모두 고르면? (정답 2개)`,multi:['9는 소수이다.','12는 4의 배수이다.','수학은 재미있는 과목이다.','키가 큰 사람은 농구를 잘한다.',R`$x+3>7$`],a:[0,1],s:R`① 거짓인 명제 ② 참인 명제 ③④ 기준이 분명하지 않음 ⑤ $x$에 따라 달라짐`},
+{q:R`다음 명제의 참, 거짓을 판별하여라. (거짓이면 반례도 생각해 보세요.)`,parts:[{l:'(1) $x$가 4의 양의 약수이면 $x$는 8의 양의 약수이다.',o:TF,a:'참'},{l:'(2) $x, y$가 실수일 때, $xy=0$이면 $x^2+y^2=0$이다.',o:TF,a:'거짓'},{l:'(3) $x, y$가 자연수일 때, $x+y$가 짝수이면 $x, y$는 모두 짝수이다.',o:TF,a:'거짓'}],s:R`(1) $\{1,2,4\}\subset\{1,2,4,8\}$ 참<br>(2) 반례: $x=0$, $y=1$<br>(3) 반례: $x=1$, $y=1$`},
+{q:R`다음 중 명제가 <u>아닌</u> 것은?`,ch:[R`$x+1=x+2$`,'100은 큰 수이다.',R`$1+1=3$`,R`$3>7$`,R`$-2\lt 1$`],a:1,s:R`② '큰'은 기준이 분명하지 않아 참, 거짓을 판별할 수 없다. ①③④ 거짓인 명제, ⑤ 참인 명제`},
+{q:R`실수 전체의 집합에 대하여 명제 '어떤 실수 $x$에 대하여 $x^2-10x+k\lt 0$이다.'의 부정이 참이 되도록 하는 상수 $k$의 최솟값을 구하시오.`,a:'25',s:R`부정: '모든 실수 $x$에 대하여 $x^2-10x+k\ge0$'<br>$\dfrac D4=25-k\le0$ → $k\ge25$`},
+{q:R`다음 명제의 부정을 말하고, 그 부정의 참, 거짓을 판별하여라.`,parts:[{l:'(1) 15는 5의 배수이다. → 부정은',o:TF,a:'거짓'},{l:'(2) 9는 홀수가 아니다. → 부정은',o:TF,a:'참'}],s:'(1) 부정: 15는 5의 배수가 아니다. (거짓)<br>(2) 부정: 9는 홀수이다. (참)'},
+{q:R`다음 중 거짓인 명제는?`,ch:[R`$a, b$가 홀수이면 $a+b$는 짝수이다.`,'3의 배수이면 6의 배수이다.','직사각형의 두 대각선의 길이는 같다.','정사각형은 마름모이다.','두 원의 반지름의 길이가 같으면 넓이가 같다.'],wide:1,a:1,s:'② [반례] 3은 3의 배수이지만 6의 배수가 아니다.'},
+{q:R`전체집합 $U=\{x\mid x$는 $-4\le x\le4$인 정수$\}$에 대하여 두 조건 $p, q$가 $p: x^2+x-2=0$, $q: |x+1|>2$일 때, 조건 '$p$이고 $\sim q$'의 진리집합을 구하시오.`,set:['-2','1'],ans:R`$\{-2,1\}$`,s:R`$P=\{-2,1\}$<br>$|x+1|>2$ → $x>1$ 또는 $x\lt -3$ → $Q=\{-4,2,3,4\}$<br>$P\cap Q^C=\{-2,1\}$`},
+{q:R`실수 $x$에 대한 두 조건 $p: |x-a|\le2$, $q: x^2-x-12>0$에 대하여 $p\to\sim q$가 참이 되도록 하는 실수 $a$의 최댓값은?`,ch:['1','2','3','4','5'],a:1,s:R`$P=\{x\mid a-2\le x\le a+2\}$, $Q^C=\{x\mid -3\le x\le4\}$<br>$P\subset Q^C$: $a-2\ge-3$, $a+2\le4$ → $-1\le a\le2$`},
+{q:R`$x, y$가 실수일 때, 다음 명제 중 그 역과 대우가 모두 참인 것은?`,ch:[R`$x^2=y^2$이면 $x=y$이다.`,R`$x=y=0$이면 $|x|+|y|=0$이다.`,R`$x>0,\ y>0$이면 $x+y>0$이다.`,R`$xy$가 무리수이면 $x, y$ 중 적어도 하나는 무리수이다.`,R`$x>y$이면 $x^2>y^2$이다.`],wide:1,a:1,s:R`② 역: $|x|+|y|=0$이면 $x=y=0$ (참), 명제가 참이므로 대우도 참<br>① 대우 거짓 ($x=1,y=-1$) ③ 역 거짓 ($x=2,y=-1$) ④ 역 거짓 ($x=y=\sqrt2$) ⑤ 대우 거짓 ($x=1,y=-2$)`},
+{q:R`다음 중 역이 참인 명제는?`,ch:['3의 배수는 6의 배수이다.','4의 배수는 짝수이다.',R`$n$이 3의 배수이면 $n$은 홀수이다.`,R`두 홀수 $a, b$의 합 $a+b$는 짝수이다.`,R`삼각형 ABC가 정삼각형이면 $\angle A=60^\circ$이다.`],wide:1,a:0,s:R`① 역: 6의 배수는 3의 배수이다. (참)<br>② 역: 짝수는 4의 배수 (2) ③ 역: 홀수면 3의 배수 (1) ④ 역: $a+b$ 짝수면 두 홀수 (2+4) ⑤ 역: $\angle A=60^\circ$면 정삼각형 (거짓)`},
+{q:R`네 조건 $p, q, r, s$에 대하여 세 명제 $p\to q$, $\sim r\to\sim q$, $r\to s$가 모두 참일 때, &lt;보기&gt;에서 항상 참인 명제인 것만을 있는 대로 고른 것은?`+box('&lt;보기&gt;',R`ㄱ. $p\to r$　ㄴ. $q\to s$　ㄷ. $s\to p$　ㄹ. $\sim s\to\sim p$`),ch:['ㄱ, ㄴ, ㄹ','ㄱ, ㄷ','ㄴ, ㄹ','ㄱ, ㄴ','ㄴ, ㄷ, ㄹ'],a:0,s:R`$\sim r\to\sim q$의 대우는 $q\to r$ → $p\to q\to r\to s$<br>ㄱ, ㄴ 참, ㄹ은 $p\to s$의 대우이므로 참, ㄷ은 알 수 없음`},
+{q:R`네 조건 $p, q, r, s$가 다음 &lt;조건&gt;을 모두 만족시킬 때, 물음에 답하여라.`+box('&lt;조건&gt;','(가) $p$는 $q$이기 위한 충분조건<br>(나) $r$은 $q$이기 위한 필요조건<br>(다) $r$은 $s$이기 위한 충분조건<br>(라) $s$는 $q$이기 위한 필요충분조건'),parts:[{l:'(1) $p$는 $r$이기 위한',o:NS,a:'충분조건'},{l:'(2) $r$은 $q$이기 위한',o:NS,a:'필요충분조건'}],s:R`$p\Rightarrow q$, $q\Rightarrow r$, $r\Rightarrow s$, $s\Leftrightarrow q$<br>$q\Rightarrow r\Rightarrow s\Rightarrow q$ 이므로 $q, r, s$는 서로 필요충분<br>(1) $p\Rightarrow r$ 충분조건 (2) $r\Leftrightarrow q$ 필요충분조건`},
+{q:R`$a\le x\le 8$은 $1\le x\le 6$이기 위한 필요조건이고, $b\le x\le 5$는 $1\le x\le 6$이기 위한 충분조건일 때, $a$의 최댓값과 $b$의 최솟값의 합은? (단, $a, b$는 실수이고, $a\le8$, $b\le5$이다.)`,ch:['1','2','3','4','5'],a:1,s:R`(ⅰ) $\{1\le x\le6\}\subset\{a\le x\le8\}$ → $a\le1$<br>(ⅱ) $\{b\le x\le5\}\subset\{1\le x\le6\}$ → $b\ge1$<br>$1+1=2$`},
+{q:R`명제 '정삼각형의 세 변의 길이는 모두 같다.'의 대우는?`,ch:['정삼각형이 아니면 세 변의 길이가 모두 다르다.','정삼각형이 아니면 어떤 두 변의 길이가 다르다.','세 변의 길이가 모두 같으면 정삼각형이다.','어떤 두 변의 길이가 다르면 정삼각형이 아니다.','세 변의 길이가 모두 다르면 정삼각형이 아니다.'],wide:1,a:3,s:"'모두 같다'의 부정은 '어떤 두 변의 길이가 다르다' → 대우: 어떤 두 변의 길이가 다르면 정삼각형이 아니다."},
+{q:R`세 조건 $p, q, r$의 진리집합을 각각 $P, Q, R$라 할 때, $P=\{2,a\}$, $Q=\{4,b,b+2\}$, $R=\{0,c,c+2,3c\}$이다. $p$는 $q$이기 위한 충분조건이고, $r$은 $q$이기 위한 필요조건이라 할 때, 서로 다른 실수 $a, b, c$에 대하여 $a+b+c$의 값은?`,ch:['4','5','6','7','8'],a:2,s:R`$P\subset Q\subset R$<br>$2\in Q$: $b=2$이면 $Q=\{2,4\}$, $R$에 2, 4가 있어야 하므로 $c=2$ → $b=c$ (부적합)<br>$b+2=2$ → $b=0$, $Q=\{0,2,4\}$<br>$R\supset\{0,2,4\}$ → $c=2$ ($R=\{0,2,4,6\}$)<br>$a\in Q$, $a\ne2$, $a\ne b$ → $a=4$ ∴ $4+0+2=6$`},
+{q:R`다음 중 명제와 그 역, 대우가 모두 참인 것은? (단, $x, y$는 실수이다.)`,ch:[R`$x=2$이면 $x^2=4$이다.`,R`$x>2,\ y>2$이면 $xy>4$이다.`,'두 직사각형이 합동이면 넓이가 같다.',R`$x=0$이면 $xy=0$이다.`,R`$x^2+(y-1)^2=0$이면 $x=0$이고 $y=1$이다.`],wide:1,a:4,s:R`⑤ 명제·역 모두 참 ($x=0,y=1$이면 $x^2+(y-1)^2=0$), 대우도 참<br>① 역 반례 $x=-2$ ② 역 반례 $x=1,y=5$ ③ 역 반례: 넓이 같고 모양 다름 ④ 역 반례 $x=1,y=0$`},
+{q:R`실수 $x$에 대하여 두 조건 $p, q$가 $p: x^2+ax-8\ne0$, $q: x\ne2$일 때, $p$가 $q$이기 위한 충분조건이 되도록 하는 실수 $a$의 값은?`,ch:['-4','-2','1','2','4'],a:3,s:R`$p\to q$의 대우 $\sim q\to\sim p$: $x=2$이면 $x^2+ax-8=0$<br>$4+2a-8=0$ → $a=2$`},
+{q:R`&lt;보기&gt;에서 두 조건 $p, q$에 대하여 명제 $p\to q$가 참인 것만을 있는 대로 고른 것은? (단, $x, y$는 실수)`+box('&lt;보기&gt;',R`ㄱ. $p: x\lt -2$, $q: x^2>4$<br>ㄴ. $p: xy=0$, $q: x=0$<br>ㄷ. $p: 3x-6=3$, $q: x^2-2x-3=0$`),ch:['ㄱ','ㄷ','ㄱ, ㄴ','ㄱ, ㄷ','ㄱ, ㄴ, ㄷ'],a:3,s:R`ㄱ 참 ㄴ 반례 $x=1,y=0$ ㄷ $P=\{3\}$, $Q=\{-1,3\}$ → $P\subset Q$ 참`},
+{q:R`실수 $x$에 대하여 두 조건 $p, q$가 $p: x^2-x-12>0$, $q: |x|>a$일 때, 명제 $p\to q$가 참이 되도록 하는 자연수 $a$의 개수를 구하시오.`,a:'3',s:R`$P=\{x\mid x\lt -3$ 또는 $x>4\}$, $Q=\{x\mid x\lt -a$ 또는 $x>a\}$<br>$P\subset Q$: $-a\ge-3$, $a\le4$ → $a\le3$ → 1, 2, 3의 3개`},
+{q:R`전체집합 $U$에 대하여 두 조건 $p, q$의 진리집합을 각각 $P, Q$라 하자. $\sim p$가 $q$이기 위한 필요조건일 때, 다음 중 항상 옳은 것은?`,ch:[R`$P\subset Q$`,R`$P\cap Q=\varnothing$`,R`$P=Q$`,R`$Q\subset P$`,R`$P\cup Q=U$`],a:1,s:R`$q\to\sim p$이므로 $Q\subset P^C$ → $P\cap Q=\varnothing$`},
+{q:R`한쪽 면에는 자연수가 적혀 있고 다른 쪽 면에는 동물 또는 식물이 그려져 있는 카드가 있다. 한쪽 면에 4, 7, 고양이, 나무, 독수리가 각각 있는 5장의 카드가 있을 때, '카드의 한쪽 면에 짝수가 적혀 있으면 다른 쪽 면에는 동물이 그려져 있다.'는 규칙에 맞는지 알아보기 위하여 다른 쪽 면을 반드시 확인할 필요가 있는 카드를 모두 고른 것은?`+cards,ch:['4','4, 고양이','4, 나무','7, 나무','4, 7, 나무'],a:2,s:"대우: '한쪽 면에 식물이 그려져 있으면 다른 쪽 면에는 홀수가 적혀 있다.'<br>짝수 카드(4)와 식물 카드(나무)만 확인하면 된다."},
+{q:R`전체집합 $U$에 대하여 세 조건 $p, q, r$의 진리집합을 각각 $P, Q, R$라 할 때, 다음 그림은 세 집합 $P, Q, R$ 사이의 포함 관계를 벤 다이어그램으로 나타낸 것이다. 다음 중 거짓인 명제는?`+venn,ch:[R`$r\to p$`,R`$q\to\sim r$`,R`$r\to\sim q$`,R`$p\to q$`,R`$\sim p\to\sim r$`],a:3,s:R`그림에서 $R\subset P$, $R\cap Q=\varnothing$<br>④ $P\not\subset Q$이므로 거짓<br>② $Q\subset R^C$ ③ $R\subset Q^C$ ⑤ $P^C\subset R^C$ 모두 참`},
+{q:R`전체집합 $U$에 대하여 세 조건 $p, q, r$의 진리집합을 각각 $P, Q, R$라 하자. $P\cup Q=P$, $P\cap R^C=\varnothing$일 때, 다음 중 항상 참인 명제는?`,ch:[R`$p\to q$`,R`$r\to p$`,R`$\sim p\to\sim q$`,R`$\sim q\to\sim r$`,R`$\sim r\to p$`],a:2,s:R`$P\cup Q=P$ → $Q\subset P$, $P\cap R^C=\varnothing$ → $P\subset R$<br>$Q\subset P\subset R$. ③은 $q\to p$의 대우이므로 참`}
+]},
+func:{name:'함수',qs:[
+{q:R`임의의 양수 $a, b$에 대하여 함수 $f$가 $f(ab)=f(a)+f(b)$를 만족시키고 $f(5)=3$일 때, $f\!\left(\dfrac15\right)$의 값은?`,ch:['-5','-3','0','3','5'],a:1,s:R`$a=b=1$: $f(1)=2f(1)$ → $f(1)=0$<br>$a=5,\ b=\frac15$: $f(1)=f(5)+f(\frac15)$ → $f(\frac15)=-3$`},
+{q:R`실수 전체의 집합에서 정의된 함수 $f$가 $f\!\left(\dfrac{x-1}{3}\right)=2x+5$일 때, $f(1)$을 구하시오.`,a:'13',s:R`$\dfrac{x-1}{3}=1$ → $x=4$ ∴ $f(1)=8+5=13$`},
+{q:R`양의 실수 $x, y$에 대하여 $f(xy)=f(x)+f(y)$를 만족시키고 $f(3)=2$일 때, $f(27)$의 값은?`,ch:['3','4','5','6','8'],a:3,s:R`$f(9)=f(3)+f(3)=4$, $f(27)=f(9)+f(3)=6$`},
+{q:R`함수 $f(2x-3)=3x+2$일 때, $f(5)$의 값은?`,ch:['8','11','14','17','20'],a:2,s:R`$2x-3=5$ → $x=4$ ∴ $f(5)=14$`},
+{q:R`두 함수 $f(x)=3x-2$, $g(x)=ax+a^2-5$에 대하여 $f\circ g=g\circ f$일 때, 양수 $a$의 값은?`,ch:['$\\frac12$','1','2','3','4'],a:2,s:R`$(f\circ g)(x)=3ax+3a^2-17$, $(g\circ f)(x)=3ax-2a+a^2-5$<br>$3a^2-17=a^2-2a-5$ → $a^2+a-6=0$ → $a=2$ ($\because a>0$)`},
+{q:R`두 함수 $f(x)=x^2+1$, $g(x)=\begin{cases}-x+2 & (x\ge0)\\ 4 & (x\lt 0)\end{cases}$에 대하여 $(f\circ g)(-2)+(g\circ f)(1)$의 값은?`,ch:['14','15','16','17','18'],a:3,s:R`$g(-2)=4$ → $f(4)=17$<br>$f(1)=2$ → $g(2)=0$ ∴ $17+0=17$`},
+{q:R`$0\le x\le1$인 실수 $x$에 대하여 함수 $f(x)=\begin{cases}1-x & (x\text{는 유리수})\\ x & (x\text{는 무리수})\end{cases}$일 때, $(f\circ f)(x)$는?`,ch:['0','1','$1-x$','$x$','$x-1$'],a:3,s:R`(ⅰ) $x$가 유리수: $1-x$도 유리수 → $f(1-x)=1-(1-x)=x$<br>(ⅱ) $x$가 무리수: $f(x)=x$ (무리수) → $f(x)=x$`},
+{q:R`$0\le x\le1$인 실수 $x$에 대하여 함수 $f(x)=\begin{cases}1-x & (x\text{는 유리수})\\ x & (x\text{는 무리수})\end{cases}$일 때, $f(x)+f(1-x)+(f\circ f)(x)$를 $x$에 대한 식으로 구하여라.`,a:['x+1','1+x'],ans:'$x+1$',s:R`(ⅰ) 유리수: $(1-x)+x+x=x+1$<br>(ⅱ) 무리수: $1-x$도 무리수 → $x+(1-x)+x=x+1$`},
+{q:R`자연수 전체의 집합 $N$에서 $N$으로의 함수 $f$가 $f(x)=\begin{cases}\dfrac x2 & (x\text{는 짝수})\\ x+3 & (x\text{는 홀수})\end{cases}$일 때, $(f\circ f)(5)+(f\circ f)(12)$의 값을 구하시오.`,a:'7',s:R`$f(5)=8$, $f(8)=4$ / $f(12)=6$, $f(6)=3$ ∴ $4+3=7$`},
+{q:R`실수 전체의 집합에서 정의된 함수 $f(x)=\begin{cases}x-3 & (x\ge0)\\ x+2 & (x\lt 0)\end{cases}$에 대하여 $f^1=f$, $f^2=f\circ f$, $\cdots$, $f^n=f^{n-1}\circ f$로 정의할 때, $f^{2008}(12)$의 값은? (단, $n$은 자연수)`,ch:['-3','-2','-1','0','1'],a:1,s:R`$12\to9\to6\to3\to0\to-3\to-1\to1\to-2\to0\to\cdots$<br>$n\ge4$에서 $0,-3,-1,1,-2$가 주기 5로 반복, $f^n(12)$는 $n$을 5로 나눈 나머지가 4, 0, 1, 2, 3일 때 각각 $0,-3,-1,1,-2$<br>$2008=5\times401+3$ → $-2$`},
+{q:R`함수 $f: X\to X$가 다음 그림과 같고 $f^1=f$, $f^{n+1}=f\circ f^n$ ($n$은 자연수)이라 할 때, $f^{99}(1)+f^{102}(4)$의 값을 구하시오.`+arrows,a:'7',s:R`$f(1)=3$, $f(3)=1$ → $f^n(1)$은 3, 1이 반복, $n$이 홀수이면 3<br>$f(4)=2$, $f(2)=4$ → $f^n(4)$는 2, 4가 반복, $n$이 짝수이면 4<br>∴ $3+4=7$`},
+{q:R`두 함수 $f, g$에 대하여 $f(x)=x^2-2x+3$, $(g\circ f)(x)=3x^2-6x+10$일 때, $g(2)$의 값은?`,ch:['3','5','7','9','11'],a:2,s:R`$f(x)=2$ → $(x-1)^2=0$ → $x=1$<br>$g(2)=g(f(1))=3-6+10=7$`},
+{q:R`두 함수 $f(x)=3x-4$, $g(x)=x^2-x$에 대하여 $(g\circ f)(3)-(f\circ g)(3)$의 값을 구하여라.`,a:'6',s:R`$f(3)=5$, $g(5)=20$ / $g(3)=6$, $f(6)=14$ ∴ $20-14=6$`},
+{q:R`함수 $f(x)=x+3$에 대하여 $f^1=f$, $f^{n+1}=f\circ f^n$ ($n$은 자연수)이라 할 때, $f^{500}(-1000)$의 값을 구하시오.`,a:'500',s:R`$f^n(x)=x+3n$ → $f^{500}(-1000)=-1000+1500=500$`},
+{q:R`세 함수 $f(x)=2x-1$, $g(x)=x^2$, $h(x)=x+3$에 대하여 다음을 구하여라.`,parts:[{l:R`(1) $(f\circ g)(2)$`,a:'7'},{l:R`(2) $(g\circ f)(2)$`,a:'9'},{l:R`(3) $(h\circ h\circ h)(-5)$`,a:'4'}],s:R`(1) $f(4)=7$ (2) $g(3)=9$ (3) $-5+3+3+3=4$`},
+{q:R`함수 $f(x)=3x+k$의 그래프와 그 역함수 $y=f^{-1}(x)$의 그래프의 교점의 $x$좌표가 3일 때, 상수 $k$의 값을 구하시오.`,a:'-6',s:R`두 그래프는 $y=x$에 대하여 대칭이고 이 경우 교점은 $y=f(x)$와 $y=x$의 교점이다.<br>$f(3)=3$ → $9+k=3$ → $k=-6$`},
+{q:R`함수 $f(x)=-4x+7$에 대하여 $f^{-1}(-5)$의 값을 구하시오.`,a:'3',s:R`$f^{-1}(-5)=a$라 하면 $f(a)=-5$ → $-4a+7=-5$ → $a=3$`},
+{q:R`두 함수 $f(x)=3x-2$, $g(x)=\dfrac12x+3$에 대하여 $(f^{-1}\circ g)^{-1}(2)$의 값을 구하시오.`,a:'2',s:R`$(f^{-1}\circ g)^{-1}=g^{-1}\circ f$<br>$f(2)=4$, $g^{-1}(4)=b$라 하면 $\frac12b+3=4$ → $b=2$`},
+{q:R`함수 $f(x)=ax+3$에 대하여 $f=f^{-1}$일 때, 상수 $a$의 값은? (단, $a\ne0$)`,ch:['-3','-2','-1','1','2'],a:2,s:R`$f^{-1}(x)=\dfrac1a x-\dfrac3a$<br>$a=\dfrac1a$, $3=-\dfrac3a$ → $a=-1$`},
+{q:R`함수 $f(x)=2x-4$의 역함수를 $g(x)$라 할 때, $(g\circ g)(0)$의 값은?`,ch:['2','3','4','5','6'],a:1,s:R`$g(0)=a$: $2a-4=0$ → $a=2$<br>$g(2)=b$: $2b-4=2$ → $b=3$`}
+]}};
+
+const K='①②③④⑤';
+const $=s=>document.querySelector(s);
+const sheet=$('#sheet');
+let st={};try{st=JSON.parse(localStorage.getItem('qsite')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('qsite',JSON.stringify(st))}catch(e){}};
+let cur='set',filt='all';
+try{cur=localStorage.getItem('qsite-tab')||'set'}catch(e){}
+if(!U[cur])cur='set';
+
+const norm=s=>String(s).replace(/[\s{}]/g,'').replace(/[−–]/g,'-').replace(/(점|명|개)$/,'').toLowerCase();
+const nval=s=>{s=norm(s);const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];return s!==''&&!isNaN(+s)?+s:null};
+const eq=(u,a)=>{const x=nval(u),y=nval(a);if(x!==null&&y!==null)return Math.abs(x-y)<1e-9;return norm(u)===norm(a)};
+const setEq=(u,arr)=>{let t=norm(u);if(['∅','공집합','ø','\\varnothing'].includes(t))t='';const el=t?t.split(',').filter(Boolean):[];if(el.length!==arr.length)return false;const used=new Set();return el.every(e=>{const i=arr.findIndex((a,k)=>!used.has(k)&&eq(e,a));if(i<0)return false;used.add(i);return true})};
+
+function tabs(){const t=$('#tabs');t.innerHTML=Object.entries(U).map(([k,u])=>{const n=u.qs.length,c=u.qs.filter((_,i)=>st[k+i]==='ok').length;return `<button class="tab" role="tab" data-k="${k}" aria-selected="${k===cur}">${u.name}<small>${c}/${n}</small></button>`}).join('');
+const all=Object.keys(U).reduce((a,k)=>a+U[k].qs.length,0),ok=Object.values(st).filter(v=>v==='ok').length;
+const u=U[cur],uc=u.qs.filter((_,i)=>st[cur+i]==='ok').length,ud=u.qs.filter((_,i)=>st[cur+i]).length;
+$('#sc').textContent=uc;$('#scl').textContent=`/ ${u.qs.length} 맞음 · ${ud}문제 풂 (전체 ${ok}/${all})`;$('#pb').style.width=(ud/u.qs.length*100)+'%'}
+
+function solHTML(p,id){const ans=p.ans||(p.ch?K[p.a]+' '+p.ch[p.a]:p.multi?p.a.map(i=>p.multi[i]).join(', '):p.parts?p.parts.map(x=>x.l.split(' ')[0]+' '+(x.set?(x.set.length?'$\\{'+x.set.join(',')+'\\}$':'$\\varnothing$'):x.a)).join('　'):(Array.isArray(p.a)?p.a[0]:p.a)+(p.unit||''));return `<div class="sol" id="s${id}"><div class="ans">정답: ${ans}</div><p>${p.s}</p></div>`}
+
+function card(p,i){const id=cur+i,s=st[id];let h=`<article class="q ${s||''}" data-i="${i}"><div class="no">${i+1}</div><div class="body"><p>${p.q}</p>`;
+if(p.ch)h+=`<div class="ch ${p.wide?'wide':''}">${p.ch.map((c,j)=>`<button data-c="${j}"><span class="k">${K[j]}</span><span>${/^-?\d+(\.\d+)?$/.test(c)?'$'+c+'$':c}</span></button>`).join('')}</div>`;
+else if(p.multi)h+=`<div class="ch ${p.multi.some(x=>x.length>8)?'wide':''}">${p.multi.map((c,j)=>`<button data-m="${j}" aria-pressed="false"><span class="k">${p.multi[0]==='ㄱ'?'□':K[j]}</span><span>${c}</span></button>`).join('')}</div><div class="row"><button class="go" data-act="chk">채점</button><span class="hint">해당하는 것을 모두 선택</span></div>`;
+else if(p.parts)h+=`<div class="parts">${p.parts.map((x,j)=>`<div class="pt" data-p="${j}"><span class="lb">${x.l}</span>${x.o?`<span class="opt">${x.o.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</span>`:`<input class="in" ${x.set?'placeholder="예: 1, 3, 5"':'inputmode="text" placeholder="답"'}>`}</div>`).join('')}</div><div class="row"><button class="go" data-act="chk">채점</button></div>`;
+else if(p.text)h+=`<div class="row"><input class="in" placeholder="답을 적어 보세요"><button class="go" data-act="chk">정답 보기</button></div>`;
+else h+=`<div class="row"><input class="in" placeholder="${p.set?'원소를 쉼표로 구분':'답'+(p.unit?' ('+p.unit+')':'')}"><button class="go" data-act="chk">채점</button></div>`;
+h+=`<div class="res"></div></div></article>`;return h}
+
+function render(){const u=U[cur];const list=u.qs.map((p,i)=>[p,i]).filter(([_,i])=>filt==='all'||(filt==='wrong'?st[cur+i]==='bad':!st[cur+i]));
+sheet.innerHTML=list.length?list.map(([p,i])=>card(p,i)).join(''):`<p class="empty">${filt==='wrong'?'틀린 문제가 없어요.':'모든 문제를 풀었어요.'}</p>`;
+for(const el of sheet.querySelectorAll('.q')){const i=+el.dataset.i;if(st[cur+i])showSol(el,i,st[cur+i]==='ok',true)}
+tabs();math(sheet)}
+function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],throwOnError:false})}
+
+function mark(el,i,ok){st[cur+i]=ok?'ok':'bad';save();el.classList.remove('ok','bad');el.classList.add(ok?'ok':'bad');tabs()}
+function showSol(el,i,ok,restore){const p=U[cur].qs[i],res=el.querySelector('.res');
+res.innerHTML=(ok===null?'':`<div class="verdict ${ok?'r':'w'}">${ok?'맞았어요!':'틀렸어요. 풀이를 확인해 보세요.'}</div>`)+solHTML(p,cur+i)+`<div class="row"><button class="ghost" data-act="retry">다시 풀기</button></div>`;
+if(p.ch)el.querySelectorAll('[data-c]').forEach(b=>{if(+b.dataset.c===p.a)b.classList.add('right')});
+if(p.multi)el.querySelectorAll('[data-m]').forEach(b=>{if(p.a.includes(+b.dataset.m))b.classList.add('right')});
+if(!restore)math(res)}
+
+sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=b.closest('.q');const i=+el.dataset.i,p=U[cur].qs[i];
+if(b.dataset.c!==undefined){if(st[cur+i])return;const ok=+b.dataset.c===p.a;if(!ok)b.classList.add('wrong');mark(el,i,ok);showSol(el,i,ok)}
+else if(b.dataset.m!==undefined){if(st[cur+i])return;b.classList.toggle('sel');b.setAttribute('aria-pressed',b.classList.contains('sel'))}
+else if(b.dataset.o!==undefined){if(st[cur+i])return;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+else if(b.dataset.act==='retry'){delete st[cur+i];save();const w=document.createElement('div');w.innerHTML=card(p,i);el.replaceWith(w.firstChild);math(sheet.querySelector(`.q[data-i="${i}"]`));tabs()}
+else if(b.dataset.act==='self'){mark(el,i,b.dataset.v==='1');el.querySelector('.selfrow')?.remove();const v=el.querySelector('.verdict');if(v){v.className='verdict '+(b.dataset.v==='1'?'r':'w');v.textContent=b.dataset.v==='1'?'맞았어요!':'틀렸어요. 풀이를 확인해 보세요.'}}
+else if(b.dataset.act==='chk'){if(st[cur+i])return;let ok;
+ if(p.multi){const sel=[...el.querySelectorAll('[data-m].sel')].map(x=>+x.dataset.m).sort();ok=sel.join()===[...p.a].sort().join();el.querySelectorAll('[data-m].sel').forEach(x=>{if(!p.a.includes(+x.dataset.m))x.classList.add('wrong')})}
+ else if(p.parts){ok=true;p.parts.forEach((x,j)=>{const row=el.querySelector(`[data-p="${j}"]`);let r;if(x.o){r=row.querySelector('.sel')?.dataset.o===x.a}else{const v=row.querySelector('input').value;r=x.set?setEq(v,x.set):eq(v,x.a)}row.classList.add(r?'r':'w');ok=ok&&r})}
+ else if(p.text){showSol(el,i,null);const res=el.querySelector('.res');res.insertAdjacentHTML('afterbegin','<div class="verdict"></div>');res.insertAdjacentHTML('beforeend','<div class="row selfrow"><span class="hint">모범답안과 비교해 채점:</span><button class="go" data-act="self" data-v="1">맞았어요</button><button class="ghost" data-act="self" data-v="0">틀렸어요</button></div>');res.querySelector('.row:has([data-act=retry])')?.remove();return}
+ else{const v=el.querySelector('input').value;if(!v.trim()&&!p.set){el.querySelector('input').focus();return}ok=p.set?setEq(v,p.set):(Array.isArray(p.a)?p.a.some(a=>eq(v,a)):eq(v,p.a))}
+ mark(el,i,ok);showSol(el,i,ok)}});
+sheet.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){const g=e.target.closest('.q').querySelector('[data-act=chk]');g&&g.click()}});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;cur=b.dataset.k;try{localStorage.setItem('qsite-tab',cur)}catch(x){}render();window.scrollTo({top:0})});
+const fb={all:'#fAll',wrong:'#fWrong',todo:'#fTodo'};
+for(const[k,s]of Object.entries(fb))$(s).addEventListener('click',()=>{filt=k;for(const[k2,s2]of Object.entries(fb))$(s2).setAttribute('aria-pressed',k2===k);render()});
+let armed=false;$('#reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='한 번 더 누르면 초기화';setTimeout(()=>{armed=false;e.target.textContent='이 단원 다시 풀기'},2500);return}armed=false;e.target.textContent='이 단원 다시 풀기';U[cur].qs.forEach((_,i)=>delete st[cur+i]);save();render()});
+render();
+if(!window.renderMathInElement)window.addEventListener('load',()=>math(sheet));
+}
+</script>
+</body>
+</html>
